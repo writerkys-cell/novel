@@ -1,6 +1,6 @@
 {
-  "name": "메모함",
-  "short_name": "메모함",
+  "name": "글감통",
+  "short_name": "글감통",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

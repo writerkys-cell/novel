@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>메모함</title>
-<meta name="description" content="폰에 글과 사진을 모아 두었다가 집에서 맥으로 보내는 메모함">
+<title>글감통</title>
+<meta name="description" content="폰에 아이디어 · 모델 문장 · 초고를 모아 두었다가 집에서 맥으로 보내는 글감통">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon.svg">
 <link rel="apple-touch-icon" href="./icon-360.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="메모함">
+<meta name="apple-mobile-web-app-title" content="글감통">
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1c1b18" media="(prefers-color-scheme: dark)">
 <style>
@@ -73,7 +73,7 @@
 <body>
 <main>
   <header>
-    <h1>메모함</h1>
+    <h1>글감통</h1>
     <div class="row" style="gap:10px">
       <span id="status"><i></i><span>확인 중…</span></span>
       <button class="btn small" id="btnSettings" type="button" aria-label="설정">⚙︎</button>
@@ -99,16 +99,16 @@
 
   <section class="card">
     <div class="field">
-      <label for="tag">꼬리표 (어느 프로젝트 것인지 알 때만)</label>
-      <select id="tag"><option value="">고르지 않음 (클로드가 분류)</option></select>
+      <label for="tag">꼬리표 (아이디어 · 모델 · 초고 — 그 폴더로. 고르지 않으면 인박스)</label>
+      <select id="tag"><option value="">고르지 않음 (인박스 · 클로드가 나눔)</option></select>
     </div>
     <div class="field">
       <label for="source">출처 (책 이름과 쪽수, 또는 본 자리 · 없으면 비움)</label>
       <input type="text" id="source" placeholder="예: 읽는 인간 98쪽" autocomplete="off">
     </div>
     <div class="field">
-      <label for="text">내용 (책의 문장, 본 것, 떠오른 것 · 남의 말은 따옴표)</label>
-      <textarea id="text" placeholder="책의 문장이나 본 것을 여기에"></textarea>
+      <label for="text">내용 (아이디어, 모델 문장, 쓰다 만 글 · 사진만 있으면 비움)</label>
+      <textarea id="text" placeholder="아이디어나 문장, 쓰다 만 글을 여기에"></textarea>
     </div>
     <div class="field">
       <label for="comment">코멘트 (왜 걸렸는지, 어디에 쓰일지 · 비워도 됨)</label>
@@ -190,8 +190,11 @@
     statusEl.lastElementChild.textContent = online ? '맥에 닿음' : '맥에 닿지 않음 · 폰에만 저장';
     return online;
   }
+  const SRC_HINT = { '': '예: 읽는 인간 98쪽 · 수원 화성 성곽길', '아이디어': '예: 읽는 인간 98쪽 (남의 아이디어면 누구 것인지 · 내 생각이면 비움)', '모델': '누가 · 어느 책 · 몇 쪽 (모델 문장은 꼭) — 예: 작가 이름, 책 제목 12쪽', '초고': '예: 중단한 글 2026-12-04 · 어느 장면' };   // 2026-12-04 글감통: 꼬리표마다 출처 칸의 안내
+  const srcHint = () => { sourceEl.placeholder = SRC_HINT[tagEl.value] || SRC_HINT['']; };
+  tagEl.addEventListener('change', srcHint);
   async function loadTags(force) {
-    const fill = (names) => { const cur = tagEl.value; tagEl.innerHTML = '<option value="">고르지 않음 (클로드가 분류)</option>' + names.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join(''); tagEl.value = cur; };
+    const fill = (names) => { const cur = tagEl.value; tagEl.innerHTML = '<option value="">고르지 않음 (인박스 · 클로드가 나눔)</option>' + names.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join(''); tagEl.value = cur; };
     const cached = recall('tags'); fill(cached ? JSON.parse(cached) : []);
     if (!online && !force) return;
     try {
@@ -342,7 +345,7 @@
     const docNames = (m.files || []).map((d) => { const n = `${stem}_${safeName(d.name)}.pdf`; files.push(new File([dataURLtoBlob(d.data, 'application/pdf')], n, { type: 'application/pdf' })); return n; });
     const lines = [`# ${slugify(m.text || m.comment || m.source)}`, '', `- 작성: ${stamp.replace('_', ' ').replace(/(\d\d)(\d\d)$/, '$1:$2')}`];
     if (m.source) lines.push(`- 출처: ${m.source}`);
-    lines.push(`- 프로젝트: ${m.project || '(미정)'}`, `- 기기: ${m.device || DEVICE}`);
+    lines.push(`- 꼬리표: ${m.project || '(미정)'}`, `- 기기: ${m.device || DEVICE}`);
     if (names.length) lines.push('- 사진: ' + names.join(', '));
     if (docNames.length) lines.push('- 첨부: ' + docNames.join(', '));
     lines.push('', '---', '', m.text || '', '', '## 코멘트', '', m.comment || '', '');
@@ -353,7 +356,7 @@
     const items = await allMemos(); if (!items.length) return;
     const files = items.flatMap(filesOf);
     if (navigator.share && navigator.canShare && navigator.canShare({ files })) {
-      try { await navigator.share({ files, title: '메모함 내보내기' }); say('공유 시트로 넘겼습니다. 맥으로 들어간 뒤에는 여기서 지우세요.', 4000); }
+      try { await navigator.share({ files, title: '글감통 내보내기' }); say('공유 시트로 넘겼습니다. 맥으로 들어간 뒤에는 여기서 지우세요.', 4000); }
       catch (e) { if (e.name !== 'AbortError') say('내보내지 못했습니다: ' + e.message, 4000); }
     } else {
       for (const f of files) { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); }

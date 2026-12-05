@@ -4,144 +4,119 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>글감통</title>
-<meta name="description" content="폰에 아이디어 · 모델 문장 · 초고를 모아 두었다가 집에서 맥으로 보내는 글감통">
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" href="./icon.svg">
-<link rel="apple-touch-icon" href="./icon-360.png">
+<meta name="description" content="아이디어 · 모델 문장 · 초고를 꼬리표의 폴더로 바로 저장하는 글감통">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg">
+<link rel="apple-touch-icon" href="/icon.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="글감통">
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1c1b18" media="(prefers-color-scheme: dark)">
 <style>
-  :root { --bg:#f6f3ec; --card:#fffdf8; --ink:#22211d; --muted:#6f6a5e; --line:#e2dcd0; --accent:#2f6f5e; --accent-ink:#fff; --warn:#a3582a; --ok:#2f6f5e; --chip:#ece7db; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#1c1b18; --card:#262522; --ink:#ece8df; --muted:#a39d8f; --line:#3a3833; --accent:#7fc1ac; --accent-ink:#10201b; --warn:#e0a070; --ok:#7fc1ac; --chip:#33312c; } }
-  :root[data-theme="dark"] { --bg:#1c1b18; --card:#262522; --ink:#ece8df; --muted:#a39d8f; --line:#3a3833; --accent:#7fc1ac; --accent-ink:#10201b; --warn:#e0a070; --ok:#7fc1ac; --chip:#33312c; }
-  * { box-sizing:border-box; }
-  html { -webkit-text-size-adjust:100%; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 -apple-system,"Apple SD Gothic Neo",system-ui,sans-serif;
-    padding:calc(12px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom)); }
-  main { max-width:640px; margin:0 auto; display:grid; gap:12px; }
-  header { display:flex; align-items:center; justify-content:space-between; gap:10px; }
-  h1 { font-size:21px; margin:0; }
-  #status { font-size:13px; color:var(--muted); display:flex; align-items:center; gap:6px; }
-  #status i { width:8px; height:8px; border-radius:50%; background:var(--line); display:inline-block; }
-  #status.on i { background:var(--ok); } #status.off i { background:var(--warn); }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; }
-  label { display:block; font-size:13px; color:var(--muted); margin:0 0 4px; }
-  select, input[type=text], input[type=url], textarea { width:100%; font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
-  select { appearance:none; -webkit-appearance:none; background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%); background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%; background-size:5px 5px; background-repeat:no-repeat; }
-  textarea { min-height:160px; resize:vertical; line-height:1.6; }
-  #comment { min-height:100px; }
-  select:focus, input:focus, textarea:focus { outline:2px solid var(--accent); outline-offset:1px; }
-  .field { margin-bottom:10px; } .field:last-child { margin-bottom:0; }
-  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-  .btn { font:inherit; font-weight:600; border:1px solid var(--line); background:var(--chip); color:var(--ink); border-radius:10px; padding:10px 14px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
-  .btn.primary { background:var(--accent); color:var(--accent-ink); border-color:transparent; }
-  .btn.danger { color:var(--warn); }
-  .btn.small { padding:6px 10px; font-size:14px; }
-  .btn:disabled { opacity:.5; cursor:default; }
-  .grow { flex:1; }
-  .btn.grow { white-space:nowrap; padding-left:8px; padding-right:8px; }   /* 셋이 한 줄에 같은 폭으로 */
-  input[type=file] { display:none; }
-  #thumbs { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
-  #thumbs figure { margin:0; position:relative; width:72px; height:72px; }
-  #thumbs img, #thumbs .raw { width:72px; height:72px; object-fit:cover; border-radius:10px; border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--muted); background:var(--chip); }
-  #thumbs .doc { width:auto; min-width:72px; max-width:160px; padding:0 10px; flex-direction:column; gap:2px; }
-  #thumbs .doc b { font-size:12px; } #thumbs .doc small { font-size:11px; max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  #thumbs figure.docfig { width:auto; }
-  #thumbs button { position:absolute; top:-6px; right:-6px; width:22px; height:22px; border-radius:50%; border:none; background:var(--ink); color:var(--bg); font-size:14px; line-height:22px; padding:0; }
-  .hint { font-size:13px; color:var(--muted); margin:6px 0 0; }
-  #listHead { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:8px; }
-  #listHead b { font-size:15px; }
-  ul#list { list-style:none; margin:0; padding:0; }
-  #list li { padding:10px 2px; border-top:1px solid var(--line); cursor:pointer; display:grid; grid-template-columns:1fr auto; gap:2px 10px; }
-  #list li:first-child { border-top:none; }
-  #list .t { font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  #list .s { grid-column:1 / -1; font-size:14px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  #list .d { font-size:13px; color:var(--muted); white-space:nowrap; }
-  #list .tag { font-size:12px; color:var(--accent); margin-left:6px; }
-  #empty { color:var(--muted); font-size:14px; padding:6px 2px; }
-  #settings { display:none; }
-  #settings.show { display:block; }
-  dl { margin:0; display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-size:14px; } dt { color:var(--muted); } dd { margin:0; }
-  code { font:14px ui-monospace,Menlo,monospace; word-break:break-all; }
-  #toast { position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(20px); background:var(--ink); color:var(--bg); padding:10px 16px; border-radius:999px; font-size:15px; opacity:0; transition:.25s; pointer-events:none; max-width:90vw; text-align:center; z-index:9; }
-  #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  :root {
+    --bg: #f6f3ec; --card: #fffdf8; --ink: #22211d; --muted: #6f6a5e; --line: #e2dcd0;
+    --accent: #2f6f5e; --accent-ink: #ffffff; --warn: #a3582a; --ok: #2f6f5e; --chip: #ece7db;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1c1b18; --card: #262522; --ink: #ece8df; --muted: #a39d8f; --line: #3a3833;
+      --accent: #7fc1ac; --accent-ink: #10201b; --warn: #e0a070; --ok: #7fc1ac; --chip: #33312c;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1c1b18; --card: #262522; --ink: #ece8df; --muted: #a39d8f; --line: #3a3833;
+    --accent: #7fc1ac; --accent-ink: #10201b; --warn: #e0a070; --ok: #7fc1ac; --chip: #33312c;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body {
+    font: 17px/1.55 -apple-system, "Apple SD Gothic Neo", "Pretendard", system-ui, sans-serif;
+    padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+  }
+  main { max-width: 640px; margin: 0 auto; display: grid; gap: 14px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  h1 { font-size: 22px; margin: 0; font-weight: 700; letter-spacing: -0.01em; }
+  #status { font-size: 14px; color: var(--muted); }
+  #status.ok { color: var(--ok); } #status.off { color: var(--warn); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  label.field { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  select, input[type=text], textarea {
+    width: 100%; font: inherit; color: var(--ink); background: transparent;
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+  }
+  select { appearance: none; -webkit-appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%; background-size: 6px 6px; background-repeat: no-repeat; }
+  textarea { min-height: 180px; resize: vertical; line-height: 1.6; }
+  textarea.comment { min-height: 110px; }
+  textarea:focus, input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .btn {
+    font: inherit; font-weight: 600; border: 1px solid var(--line); background: var(--chip); color: var(--ink);
+    border-radius: 12px; padding: 12px 16px; cursor: pointer; min-height: 48px;
+  }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; flex: 1; font-size: 18px; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  input[type=file] { display: none; }
+  #thumbs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  #thumbs figure { margin: 0; position: relative; }
+  #thumbs img { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); display: block; }
+  #thumbs .rawthumb { width: 84px; height: 84px; border-radius: 10px; border: 1px solid var(--line); background: var(--chip); display: grid; place-items: center; font-size: 12px; color: var(--muted); }
+  #thumbs button { position: absolute; top: -6px; right: -6px; width: 24px; height: 24px; border-radius: 50%; border: none; background: var(--ink); color: var(--bg); font-size: 14px; line-height: 24px; padding: 0; cursor: pointer; }
+  #outbox { font-size: 14px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  #outbox b { color: var(--warn); }
+  #toast {
+    position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px);
+    background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 999px; font-size: 15px; opacity: 0; transition: .25s; pointer-events: none; max-width: 90vw; text-align: center;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .hint { font-size: 13px; color: var(--muted); margin: 0; }
+  #dropzone { border: 2px dashed var(--line); border-radius: 12px; padding: 14px; text-align: center; color: var(--muted); font-size: 14px; margin-top: 10px; transition: .15s; }
+  body.dragging #dropzone { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+  body.dragging .card:not(#photoCard) { opacity: .6; }
 </style>
 </head>
 <body>
 <main>
   <header>
     <h1>글감통</h1>
-    <div class="row" style="gap:10px">
-      <span id="status"><i></i><span>확인 중…</span></span>
-      <button class="btn small" id="btnSettings" type="button" aria-label="설정">⚙︎</button>
-    </div>
+    <span class="row" style="gap:12px"><button class="btn" id="btnMini" type="button" style="display:none; min-height:0; padding:6px 10px; font-size:14px">▾ 작은 창으로</button><a href="/chogo" style="color:var(--muted); font-size:14px; text-decoration:none">📄 초고 넣기</a><a href="/browse" style="color:var(--muted); font-size:14px; text-decoration:none">🗂 둘러보기</a><a id="settingsLink" href="/settings" style="display:none; color:var(--muted); font-size:14px; text-decoration:none">⚙︎ 꼬리표 관리</a><span id="status">확인 중…</span></span>
   </header>
 
-  <section class="card" id="settings">
-    <div class="field">
-      <label for="macUrl">맥 주소 (같은 와이파이에서 보낼 때 쓰는 곳)</label>
-      <input type="url" id="macUrl" placeholder="https://gim-yeonsuui-MacBookAir.local:8791" autocapitalize="off" autocorrect="off" spellcheck="false">
-    </div>
-    <div class="row">
-      <button class="btn" id="btnTest" type="button">연결 확인</button>
-      <button class="btn" id="btnTags" type="button">꼬리표 다시 받기</button>
-      <span class="hint grow" id="testOut"></span>
-    </div>
-    <p class="hint">맥 주소는 https 여야 합니다(이 페이지가 https 라서). 인증서는 전에 설치한 것을 그대로 씁니다. <code>.local</code> 주소가 안 잡히면 <code>https://192.168.0.6:8791</code> 처럼 숫자 주소로.</p>
-    <dl style="margin-top:8px">
-      <dt>이 앱</dt><dd><code id="appOrigin"></code></dd>
-      <dt>저장소</dt><dd id="storageInfo">…</dd>
-    </dl>
+  <section class="card">
+    <label class="field" for="project">꼬리표 <span style="opacity:.7">(아이디어 → idea · 모델 → model · 초고 → chogo 폴더로 · 고르지 않으면 인박스)</span></label>
+    <select id="project"><option value="">불러오는 중…</option></select>
   </section>
 
   <section class="card">
-    <div class="field">
-      <label for="tag">꼬리표 (아이디어 · 모델 · 초고 — 그 폴더로. 고르지 않으면 인박스)</label>
-      <select id="tag"><option value="">고르지 않음 (인박스 · 클로드가 나눔)</option></select>
-    </div>
-    <div class="field">
-      <label for="source">출처 (책 이름과 쪽수, 또는 본 자리 · 없으면 비움)</label>
-      <input type="text" id="source" placeholder="예: 읽는 인간 98쪽" autocomplete="off">
-    </div>
-    <div class="field">
-      <label for="text">내용 (아이디어, 모델 문장, 쓰다 만 글 · 사진만 있으면 비움)</label>
-      <textarea id="text" placeholder="아이디어나 문장, 쓰다 만 글을 여기에"></textarea>
-    </div>
-    <div class="field">
-      <label for="comment">코멘트 (왜 걸렸는지, 어디에 쓰일지 · 비워도 됨)</label>
-      <textarea id="comment" placeholder="내 말은 여기에"></textarea>
-    </div>
+    <label class="field" for="source">출처 <span style="opacity:.7">(책 이름과 쪽수, 또는 본 자리 · 없으면 비워 둠)</span></label>
+    <input type="text" id="source" autocomplete="off" placeholder="예: 읽는 인간 98쪽 · 수원 화성 성곽길">
+    <label class="field" for="text" style="margin-top:12px">요약 <span style="opacity:.7">(책의 내용을 줄인 것, 모델 문장, 떠오른 한 줄, 쓰다 만 글 · 남의 말은 따옴표 · 사진만 있으면 비워 둠)</span></label>
+    <textarea id="text" placeholder="요약이나 문장, 떠오른 것을 여기에."></textarea>
+    <label class="field" for="comment" style="margin-top:12px">코멘트 <span style="opacity:.7">(왜 걸렸는지, 어디에 쓰일지 · 비워 둬도 됨)</span></label>
+    <textarea id="comment" class="comment" placeholder="내 말은 여기에."></textarea>
+    <label class="field" for="tags" style="margin-top:12px">태그 <span style="opacity:.7">(작품 이름 · 여럿이면 쉼표로 · 없으면 비워 둠)</span></label>
+    <input type="text" id="tags" autocomplete="off" placeholder="예: 수원 소설, 바다 쪽으로 세걸음">
+  </section>
+
+  <section class="card" id="photoCard">
     <div class="row">
-      <button class="btn grow" id="btnCamera" type="button">📷 촬영</button>
-      <button class="btn grow" id="btnPick" type="button">🖼 사진</button>
-      <button class="btn grow" id="btnPdf" type="button">📄 PDF</button>
+      <button class="btn" id="btnCamera" type="button">📷 촬영</button>
+      <button class="btn" id="btnPick" type="button">🖼 사진 고르기</button>
       <input type="file" id="fileCamera" accept="image/*" capture="environment">
       <input type="file" id="filePick" accept="image/*" multiple>
-      <input type="file" id="filePdf" accept="application/pdf,.pdf" multiple>
     </div>
+    <div id="dropzone">사진을 여기(또는 화면 어디든) 끌어다 놓거나 붙여넣기</div>
     <div id="thumbs"></div>
-    <div class="row" style="margin-top:12px">
-      <button class="btn primary grow" id="btnSave" type="button">폰에 저장</button>
-      <button class="btn" id="btnCancel" type="button" style="display:none">취소</button>
-      <button class="btn danger" id="btnDelete" type="button" style="display:none">지우기</button>
-    </div>
+    <p class="hint" style="margin-top:8px">사진은 긴 변 2400px로 줄여 저장합니다. 손글씨는 밝은 곳에서 정면으로.</p>
   </section>
 
-  <section class="card">
-    <div id="listHead">
-      <b id="count">폰에 있는 메모 0개</b>
-      <span class="hint" style="margin:0" id="sizeInfo"></span>
-    </div>
-    <div class="row" style="margin-bottom:8px">
-      <button class="btn primary grow" id="btnSend" type="button">맥으로 보내기</button>
-      <button class="btn" id="btnExport" type="button">파일로 내보내기</button>
-    </div>
-    <ul id="list"></ul>
-    <div id="empty">아직 없습니다. 위에 적고 "폰에 저장"을 누르세요.</div>
-    <p class="hint">vFlat 등에서 스캔한 PDF는 "파일에 저장"으로 내보낸 뒤 📄 PDF로 고르면 메모와 함께 갑니다. 보내기 전까지 메모는 이 폰에만 있습니다. 집에 오면 "맥으로 보내기"를 눌러 인박스로 옮기세요. 보낸 것은 폰에서 지워집니다.</p>
+  <div class="row">
+    <button class="btn primary" id="btnSave" type="button">저장</button>
+  </div>
+
+  <section class="card" id="outbox">
+    <span id="outboxText">보낼 것 없음</span>
+    <button class="btn" id="btnFlush" type="button" style="display:none">지금 보내기</button>
   </section>
 </main>
 <div id="toast"></div>
@@ -149,58 +124,56 @@
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
-  const DEFAULT_MAC = 'https://gim-yeonsuui-MacBookAir.local:8791';
-  const DEVICE = /iPhone|iPad/.test(navigator.userAgent) ? '아이폰' : (/Mac/.test(navigator.userAgent) ? '맥' : '기타');
-  const safe = (fn) => (...a) => { try { return fn(...a); } catch (e) { return undefined; } };
-  const remember = safe((k, v) => localStorage.setItem(k, v)), recall = safe((k) => localStorage.getItem(k));
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const tagEl = $('tag'), textEl = $('text'), sourceEl = $('source'), commentEl = $('comment'), thumbs = $('thumbs'), statusEl = $('status');
-  const btnSave = $('btnSave'), btnCancel = $('btnCancel'), btnDelete = $('btnDelete'), btnSend = $('btnSend'), btnExport = $('btnExport');
-  let photos = [];      // {name, type, data(dataURL), raw?}
-  let docs = [];        // PDF 첨부 {name, type, data(dataURL), size}
-  let editing = null;   // 고치는 중인 메모
+  const statusEl = $('status'), projectEl = $('project'), textEl = $('text'), sourceEl = $('source'), commentEl = $('comment'), tagsEl = $('tags');
+  const tagList = (v) => v.split(/[,，、]/).map((x) => x.trim()).filter(Boolean);   // 2026-12-05 카드 네 칸 — 태그(작품 이름)
+  const thumbs = $('thumbs'), toast = $('toast'), outboxText = $('outboxText'), btnFlush = $('btnFlush'), btnSave = $('btnSave');
+  let photos = []; // {name, type, data(dataURL)}
   let online = false;
-  let macUrl = (recall('macUrl') || DEFAULT_MAC).replace(/\/+$/, '');
-  let toastTimer;
-  const say = (m, ms = 2400) => { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), ms); };
+  const DEVICE = /iPhone|iPad/.test(navigator.userAgent) ? '아이폰' : (/Mac/.test(navigator.userAgent) ? '맥' : '기타');
 
-  // ---------- 폰 안의 저장소 (IndexedDB) ----------
+  // ---------- 보관함 (IndexedDB) ----------
   const db = new Promise((res, rej) => {
-    const r = indexedDB.open('memobox-phone', 1);
-    r.onupgradeneeded = () => r.result.createObjectStore('memos', { keyPath: 'id' });
+    const r = indexedDB.open('memobox', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('outbox', { keyPath: 'id' });
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
   });
-  const tx = async (mode, fn) => { const d = await db; return new Promise((res, rej) => { const t = d.transaction('memos', mode); const s = t.objectStore('memos'); const q = fn(s); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }); };
-  const allMemos = async () => (await tx('readonly', (s) => s.getAll())).sort((a, b) => a.created < b.created ? -1 : 1);
-  const putMemo = (m) => tx('readwrite', (s) => s.put(m));
-  const delMemo = (id) => tx('readwrite', (s) => s.delete(id));
+  const tx = async (mode, fn) => { const d = await db; return new Promise((res, rej) => { const t = d.transaction('outbox', mode); const s = t.objectStore('outbox'); const q = fn(s); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }); };
+  const outboxAll = () => tx('readonly', (s) => s.getAll());
+  const outboxPut = (item) => tx('readwrite', (s) => s.put(item));
+  const outboxDel = (id) => tx('readwrite', (s) => s.delete(id));
 
-  // ---------- 맥 연결 ----------
-  const withTimeout = (ms) => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
-  let pingSeq = 0;
+  // ---------- 작은 도우미 ----------
+  let toastTimer;
+  const say = (msg, ms = 2200) => { toast.textContent = msg; toast.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), ms); };
+  const safe = (fn) => (...a) => { try { return fn(...a); } catch (e) { return undefined; } };
+  const remember = safe((k, v) => localStorage.setItem(k, v));
+  const recall = safe((k) => localStorage.getItem(k));
+
   async function ping() {
-    const seq = ++pingSeq; let ok = false;
     try {
-      const r = await fetch(macUrl + '/api/ping', { cache: 'no-store', signal: withTimeout(3500) });
-      ok = r.ok;
-    } catch (e) { ok = false; }
-    if (seq !== pingSeq) return online; // 그 사이 주소가 바뀌어 새 확인이 나갔으면 옛 결과는 버린다
-    online = ok;
-    statusEl.className = online ? 'on' : 'off';
-    statusEl.lastElementChild.textContent = online ? '맥에 닿음' : '맥에 닿지 않음 · 폰에만 저장';
+      const c = new AbortController(); setTimeout(() => c.abort(), 2500);
+      const r = await fetch('/api/ping', { cache: 'no-store', signal: c.signal });
+      online = r.ok;
+    } catch (e) { online = false; }
+    statusEl.textContent = online ? '맥에 연결됨' : '맥에 닿지 않음 · 보관함에 저장';
+    statusEl.className = online ? 'ok' : 'off';
     return online;
   }
+
   const SRC_HINT = { '': '예: 읽는 인간 98쪽 · 수원 화성 성곽길', '아이디어': '예: 읽는 인간 98쪽 (남의 아이디어면 누구 것인지 · 내 생각이면 비움)', '모델': '누가 · 어느 책 · 몇 쪽 (모델 문장은 꼭) — 예: 작가 이름, 책 제목 12쪽', '초고': '예: 중단한 글 2026-12-04 · 어느 장면' };   // 2026-12-04 글감통: 꼬리표마다 출처 칸의 안내
-  const srcHint = () => { sourceEl.placeholder = SRC_HINT[tagEl.value] || SRC_HINT['']; };
-  tagEl.addEventListener('change', srcHint);
-  async function loadTags(force) {
-    const fill = (names) => { const cur = tagEl.value; tagEl.innerHTML = '<option value="">고르지 않음 (인박스 · 클로드가 나눔)</option>' + names.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join(''); tagEl.value = cur; };
-    const cached = recall('tags'); fill(cached ? JSON.parse(cached) : []);
-    if (!online && !force) return;
+  const srcHint = () => { sourceEl.placeholder = SRC_HINT[projectEl.value] || SRC_HINT['']; };
+  projectEl.addEventListener('change', srcHint);
+  async function loadProjects() {
+    const cached = recall('projects');
+    const fill = (names) => {
+      projectEl.innerHTML = '<option value="">고르지 않음 (인박스 · 클로드가 나눔)</option>' + names.map((n) => `<option value="${n}">${n}</option>`).join('');
+    };
+    fill(cached ? JSON.parse(cached) : []);
+    if (!online) return;
     try {
-      const r = await fetch(macUrl + '/api/projects', { cache: 'no-store', signal: withTimeout(3500) }); const j = await r.json();
-      if (j.ok) { remember('tags', JSON.stringify(j.projects)); fill(j.projects); if (force) say('꼬리표를 받았습니다'); }
-    } catch (e) { if (force) say('맥에 닿지 않아 받지 못했습니다'); }
+      const r = await fetch('/api/projects', { cache: 'no-store' }); const j = await r.json();
+      if (j.ok) { remember('projects', JSON.stringify(j.projects)); fill(j.projects); }
+    } catch (e) { /* 캐시로 버틴다 */ }
   }
 
   // ---------- 사진 ----------
@@ -219,25 +192,16 @@
       img.src = url;
     });
   }
-  const asDataURL = (file) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(file); });
   function renderThumbs() {
-    thumbs.innerHTML = photos.map((p, i) => `<figure>${p.raw ? `<div class="raw">${esc((p.type.split('/')[1] || '사진').toUpperCase())}</div>` : `<img src="${p.data}" alt="">`}<button type="button" data-i="${i}" aria-label="사진 빼기">×</button></figure>`).join('')
-      + docs.map((d, i) => `<figure class="docfig"><div class="raw doc"><b>PDF ${mb(d.size)}</b><small>${esc(d.name)}</small></div><button type="button" data-d="${i}" aria-label="PDF 빼기">×</button></figure>`).join('');
+    thumbs.innerHTML = photos.map((p, i) => `<figure>${p.raw ? `<div class="rawthumb">${(p.type.split('/')[1] || '사진').toUpperCase()}</div>` : `<img src="${p.data}" alt="">`}<button type="button" data-i="${i}" aria-label="사진 빼기">×</button></figure>`).join('');
   }
-  const mb = (n) => (n / 1048576).toFixed(n > 10485760 ? 0 : 1) + 'MB';
-  thumbs.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.d !== undefined) docs.splice(+b.dataset.d, 1); else photos.splice(+b.dataset.i, 1); renderThumbs(); });
-  async function addDocs(list) {
-    for (const f of list) {
-      if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') { say('PDF만 붙일 수 있습니다'); continue; }
-      try { docs.push({ name: f.name || '문서.pdf', type: 'application/pdf', data: await asDataURL(f), size: f.size }); say(`PDF ${mb(f.size)} 붙였습니다`); }
-      catch (e) { say('PDF를 읽지 못했습니다'); }
-    }
-    renderThumbs();
-  }
+  thumbs.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; photos.splice(+b.dataset.i, 1); renderThumbs(); });
+  const asDataURL = (file) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(file); });
   async function addFiles(list) {
     for (const f of list) {
       try { photos.push(await shrink(f)); }
       catch (err) {
+        // 브라우저가 못 여는 형식(HEIC 등)은 줄이지 않고 원본 그대로 보낸다
         try { photos.push({ name: f.name || 'photo', type: f.type || 'image/heic', data: await asDataURL(f), raw: true }); say('줄이지 못해 원본 그대로 붙입니다'); }
         catch (e2) { say('사진을 읽지 못했습니다'); }
       }
@@ -246,148 +210,92 @@
   }
   $('btnCamera').onclick = () => $('fileCamera').click();
   $('btnPick').onclick = () => $('filePick').click();
-  $('btnPdf').onclick = () => $('filePdf').click();
-  $('filePdf').onchange = (e) => { addDocs(e.target.files); e.target.value = ''; };
   $('fileCamera').onchange = (e) => { addFiles(e.target.files); e.target.value = ''; };
   $('filePick').onchange = (e) => { addFiles(e.target.files); e.target.value = ''; };
 
-  // ---------- 쓰기 · 고치기 ----------
-  const draftKeys = { text: 'draftText', source: 'draftSource', comment: 'draftComment' };
-  function clearForm() {
-    editing = null; sourceEl.value = ''; textEl.value = ''; commentEl.value = ''; photos = []; docs = []; renderThumbs();
-    remember(draftKeys.text, ''); remember(draftKeys.source, ''); remember(draftKeys.comment, '');
-    btnSave.textContent = '폰에 저장'; btnCancel.style.display = 'none'; btnDelete.style.display = 'none';
-  }
-  function openMemo(m) {
-    editing = m; tagEl.value = m.project || ''; sourceEl.value = m.source || ''; textEl.value = m.text || ''; commentEl.value = m.comment || ''; photos = (m.photos || []).slice(); docs = (m.files || []).slice(); renderThumbs();
-    btnSave.textContent = '고친 것 저장'; btnCancel.style.display = ''; btnDelete.style.display = '';
-    window.scrollTo({ top: 0, behavior: 'smooth' }); textEl.focus();
-  }
-  btnSave.onclick = async () => {
-    const text = textEl.value.trim(), source = sourceEl.value.trim(), comment = commentEl.value.trim();
-    if (!text && !photos.length && !docs.length && !comment && !source) return say('적은 것도 사진도 없습니다');
-    btnSave.disabled = true;
-    try {
-      const m = editing
-        ? { ...editing, project: tagEl.value, source, text, comment, photos, files: docs, edited: new Date().toISOString() }
-        : { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), project: tagEl.value, source, text, comment, photos, files: docs, created: new Date().toISOString(), device: DEVICE };
-      await putMemo(m);
-      const was = !!editing; clearForm(); const n = await renderList();
-      say(was ? '고쳤습니다' : `폰에 저장했습니다 (${n}개 모임)`);
-    } catch (e) { say('저장하지 못했습니다: ' + e.message, 4000); }
-    finally { btnSave.disabled = false; }
+  // 끌어다 놓기 — 페이지 어디에 놓아도 사진으로 받는다 (아이폰 사진 앱에서 끌어오기 포함)
+  const imagesFrom = (dt) => {
+    const out = [];
+    if (dt.files && dt.files.length) for (const f of dt.files) if (f.type.startsWith('image/')) out.push(f);
+    if (!out.length && dt.items) for (const it of dt.items) if (it.kind === 'file' && it.type.startsWith('image/')) { const f = it.getAsFile(); if (f) out.push(f); }
+    return out;
   };
-  btnCancel.onclick = () => clearForm();
-  btnDelete.onclick = async () => {
-    if (!editing) return;
-    if (!confirm('이 메모를 폰에서 지울까요? 되돌릴 수 없습니다.')) return;
-    await delMemo(editing.id); clearForm(); await renderList(); say('지웠습니다');
-  };
-  textEl.value = recall(draftKeys.text) || ''; sourceEl.value = recall(draftKeys.source) || ''; commentEl.value = recall(draftKeys.comment) || '';
-  textEl.addEventListener('input', () => { if (!editing) remember(draftKeys.text, textEl.value); });
-  sourceEl.addEventListener('input', () => { if (!editing) remember(draftKeys.source, sourceEl.value); });
-  commentEl.addEventListener('input', () => { if (!editing) remember(draftKeys.comment, commentEl.value); });
+  let dragDepth = 0;
+  document.addEventListener('dragenter', (e) => { e.preventDefault(); dragDepth++; document.body.classList.add('dragging'); });
+  document.addEventListener('dragover', (e) => { e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy'; });
+  document.addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; document.body.classList.remove('dragging'); } });
+  document.addEventListener('drop', (e) => {
+    e.preventDefault(); dragDepth = 0; document.body.classList.remove('dragging');
+    const imgs = imagesFrom(e.dataTransfer);
+    if (imgs.length) addFiles(imgs); else say('사진 파일만 받을 수 있습니다');
+  });
+  // 붙여넣기 — 복사한 사진을 메모 칸에 붙여넣어도 받는다
+  document.addEventListener('paste', (e) => {
+    const imgs = e.clipboardData ? imagesFrom(e.clipboardData) : [];
+    if (imgs.length) { e.preventDefault(); addFiles(imgs); }
+  });
 
-  // ---------- 목록 ----------
-  const fmtDate = (iso) => { const d = new Date(iso); const p = (n) => String(n).padStart(2, '0'); return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
-  const firstLine = (m) => ((m.text || '').split('\n').find((l) => l.trim()) || (m.comment || '').split('\n').find((l) => l.trim()) || m.source || (m.files && m.files.length ? m.files[0].name : '(사진만)')).trim();
-  async function renderList() {
-    const items = await allMemos();
-    const list = $('list');
-    list.innerHTML = items.slice().reverse().map((m) => `
-      <li data-id="${m.id}">
-        <span class="t">${esc(firstLine(m))}${m.project ? `<span class="tag">${esc(m.project)}</span>` : ''}</span>
-        <span class="d">${fmtDate(m.created)}${m.source ? ` · ${esc(m.source)}` : ''}${m.photos && m.photos.length ? ` · 📷${m.photos.length}` : ''}${m.files && m.files.length ? ` · 📄${m.files.length}` : ''}${m.comment ? '' : ' · 코멘트 없음'}</span>
-      </li>`).join('');
-    $('empty').style.display = items.length ? 'none' : '';
-    const photosN = items.reduce((a, m) => a + (m.photos ? m.photos.length : 0), 0);
-    $('count').textContent = `폰에 있는 메모 ${items.length}개`;
-    const docsN = items.reduce((a, m) => a + (m.files ? m.files.length : 0), 0);
-    $('sizeInfo').textContent = [photosN ? `사진 ${photosN}장` : '', docsN ? `PDF ${docsN}개` : ''].filter(Boolean).join(' · ');
-    btnSend.disabled = btnExport.disabled = !items.length;
-    list.onclick = (e) => { const li = e.target.closest('li'); if (!li) return; const m = items.find((x) => x.id === li.dataset.id); if (m) openMemo(m); };
-    return items.length;
-  }
-
-  // ---------- 맥으로 보내기 ----------
-  async function send(m) {
-    const r = await fetch(macUrl + '/api/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(m), signal: withTimeout(60000) });
+  // ---------- 저장 ----------
+  async function send(item) {
+    const r = await fetch('/api/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(item) });
     const j = await r.json(); if (!j.ok) throw new Error(j.error || '저장 실패'); return j;
   }
-  btnSend.onclick = async () => {
-    const items = await allMemos(); if (!items.length) return;
-    btnSend.disabled = true;
-    try {
-      if (!(await ping())) return say('맥에 닿지 않습니다. 같은 와이파이인지, 설정의 맥 주소가 맞는지 보세요.', 4000);
-      let sent = 0, failed = null;
-      for (const m of items) {
-        btnSend.textContent = `보내는 중 ${sent + 1}/${items.length}`;
-        try { await send(m); await delMemo(m.id); sent++; }
-        catch (e) { failed = e; break; }
-      }
-      await renderList();
-      if (failed) say(`${sent}개 보내고 멈췄습니다: ${failed.message}`, 5000);
-      else say(`${sent}개를 맥 인박스로 보냈습니다`);
-    } finally { btnSend.textContent = '맥으로 보내기'; btnSend.disabled = false; }
-  };
-
-  // ---------- 파일로 내보내기 (와이파이 없이 공유 시트로) ----------
-  const slugify = (s, limit = 30) => { s = ((s || '').trim().split('\n')[0] || ''); s = s.replace(/[\\/:*?"<>|#\[\]]+/g, ' ').replace(/\s+/g, ' ').trim(); return s.slice(0, limit).replace(/^[ .,;!?]+|[ .,;!?]+$/g, '') || '메모'; };
-  const extOf = (p) => ({ 'image/jpeg': '.jpg', 'image/png': '.png', 'image/heic': '.heic', 'image/heif': '.heic', 'image/webp': '.webp', 'image/gif': '.gif' }[p.type] || '.jpg');
-  const dataURLtoBlob = (d, type) => { const b = atob(d.split(',')[1]); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Blob([u], { type }); };
-  function filesOf(m) {
-    const d = new Date(m.created); const p = (n) => String(n).padStart(2, '0');
-    const stamp = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`;
-    const stem = `${stamp}_${slugify(m.text || m.comment || m.source)}`;
-    const files = [];
-    const names = (m.photos || []).map((ph, i) => { const n = `${stem}_${i + 1}${extOf(ph)}`; files.push(new File([dataURLtoBlob(ph.data, ph.type)], n, { type: ph.type })); return n; });
-    const safeName = (n) => slugify(n.replace(/\.pdf$/i, ''), 40);
-    const docNames = (m.files || []).map((d) => { const n = `${stem}_${safeName(d.name)}.pdf`; files.push(new File([dataURLtoBlob(d.data, 'application/pdf')], n, { type: 'application/pdf' })); return n; });
-    const lines = [`# ${slugify(m.text || m.comment || m.source)}`, '', `- 작성: ${stamp.replace('_', ' ').replace(/(\d\d)(\d\d)$/, '$1:$2')}`];
-    if (m.source) lines.push(`- 출처: ${m.source}`);
-    lines.push(`- 꼬리표: ${m.project || '(미정)'}`, `- 기기: ${m.device || DEVICE}`);
-    if (names.length) lines.push('- 사진: ' + names.join(', '));
-    if (docNames.length) lines.push('- 첨부: ' + docNames.join(', '));
-    lines.push('', '---', '', m.text || '', '', '## 코멘트', '', m.comment || '', '');
-    files.unshift(new File([lines.join('\n')], `${stem}.md`, { type: 'text/markdown' }));
-    return files;
+  async function refreshOutbox() {
+    const items = await outboxAll(); const n = items.length;
+    outboxText.innerHTML = n ? `아직 못 보낸 것 <b>${n}개</b>` : '보낼 것 없음';
+    btnFlush.style.display = n ? '' : 'none';
+    return n;
   }
-  btnExport.onclick = async () => {
-    const items = await allMemos(); if (!items.length) return;
-    const files = items.flatMap(filesOf);
-    if (navigator.share && navigator.canShare && navigator.canShare({ files })) {
-      try { await navigator.share({ files, title: '글감통 내보내기' }); say('공유 시트로 넘겼습니다. 맥으로 들어간 뒤에는 여기서 지우세요.', 4000); }
-      catch (e) { if (e.name !== 'AbortError') say('내보내지 못했습니다: ' + e.message, 4000); }
-    } else {
-      for (const f of files) { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); }
-      say(`${files.length}개 파일을 내려받습니다`);
-    }
+  async function flush() {
+    const items = await outboxAll(); if (!items.length) return;
+    if (!(await ping())) { say('아직 맥에 닿지 않습니다'); return; }
+    let sent = 0;
+    for (const it of items) { try { await send(it); await outboxDel(it.id); sent++; } catch (e) { break; } }
+    await refreshOutbox();
+    if (sent) say(`밀린 메모 ${sent}개를 보냈습니다`);
+  }
+  btnFlush.onclick = flush;
+
+  btnSave.onclick = async () => {
+    const project = projectEl.value, text = textEl.value.trim(), source = sourceEl.value.trim(), comment = commentEl.value.trim(), tags = tagList(tagsEl.value);
+    if (!text && !photos.length && !comment && !source) return say('적은 것도 사진도 없습니다');
+    btnSave.disabled = true;
+    const item = { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), project, source, text, comment, tags, photos, created: new Date().toISOString(), device: DEVICE };
+    const clear = () => { sourceEl.value = ''; textEl.value = ''; commentEl.value = ''; tagsEl.value = ''; remember('draftTags', ''); photos = []; renderThumbs(); remember('draft', ''); remember('draftSource', ''); remember('draftComment', ''); };
+    try {
+      if (await ping()) { const j = await send(item); clear(); say(`저장됨: ${j.files[0]}`); }
+      else { await outboxPut(item); clear(); await refreshOutbox(); say('보관함에 넣었습니다. 집에서 보냅니다.'); }
+    } catch (e) {
+      await outboxPut(item); clear(); await refreshOutbox(); say('보내기 실패, 보관함에 넣었습니다');
+    } finally { btnSave.disabled = false; }
   };
 
-  // ---------- 설정 ----------
-  $('btnSettings').onclick = () => $('settings').classList.toggle('show');
-  $('macUrl').value = macUrl;
-  $('macUrl').addEventListener('change', () => { macUrl = ($('macUrl').value.trim() || DEFAULT_MAC).replace(/\/+$/, ''); $('macUrl').value = macUrl; remember('macUrl', macUrl); ping(); });
-  $('btnTest').onclick = async () => { $('testOut').textContent = '확인 중…'; const ok = await ping(); $('testOut').textContent = ok ? '맥에 닿습니다' : '닿지 않습니다'; if (ok) loadTags(); };
-  $('btnTags').onclick = () => loadTags(true);
-  $('appOrigin').textContent = location.origin + location.pathname;
-  (async () => {
-    try {
-      const persisted = navigator.storage && navigator.storage.persist ? await navigator.storage.persist() : false;
-      const est = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null;
-      $('storageInfo').textContent = (persisted ? '보호됨' : '보통') + (est && est.usage ? ` · ${(est.usage / 1048576).toFixed(1)}MB 씀` : '');
-    } catch (e) { $('storageInfo').textContent = '-'; }
-  })();
+  // 쓰다 만 글은 남겨 둔다
+  textEl.value = recall('draft') || ''; sourceEl.value = recall('draftSource') || ''; commentEl.value = recall('draftComment') || ''; tagsEl.value = recall('draftTags') || '';
+  textEl.addEventListener('input', () => remember('draft', textEl.value));
+  sourceEl.addEventListener('input', () => remember('draftSource', sourceEl.value));
+  commentEl.addEventListener('input', () => remember('draftComment', commentEl.value));
+  tagsEl.addEventListener('input', () => remember('draftTags', tagsEl.value));
 
   // ---------- 시작 ----------
+  if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+    $('settingsLink').style.display = '';
+    $('btnMini').style.display = '';
+    $('btnMini').onclick = async () => {
+      try {
+        const r = await fetch('/api/memobar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'open' }) });
+        const j = await r.json(); if (!j.ok) throw new Error(j.error || '실패');
+        say('화면 위쪽에 작은 바가 떴습니다. 바를 누르면 펼쳐집니다.', 3500);
+      } catch (e) { say(e.message, 4000); }
+    };
+  }
   (async () => {
-    await renderList();
-    await ping(); await loadTags();
-    setInterval(async () => { const was = online; await ping(); if (!was && online) loadTags(); }, 20000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) ping(); });
+    await ping(); await loadProjects(); await refreshOutbox();
+    if (online) flush();
+    setInterval(async () => { const was = online; await ping(); if (!was && online) { loadProjects(); flush(); } }, 15000);
   })();
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
   }
 })();
 </script>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>글감통</title>
-<meta name="description" content="떠오른 아이디어는 바로 다리로, 모델 문장은 모아 두었다가 집에서 맥으로 보내는 글감통">
+<meta name="description" content="떠오른 아이디어는 바로 다리로, 자료와 모델 문장은 모아 두었다가 집에서 맥으로 보내는 글감통">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon.svg">
 <link rel="apple-touch-icon" href="./icon-360.png">
@@ -114,8 +114,8 @@
 
   <section class="card">
     <div class="field">
-      <label for="tag">꼬리표 (아이디어는 바로 다리로 · 모델은 모았다가 맥으로)</label>
-      <select id="tag"><option value="아이디어">아이디어</option><option value="모델">모델</option></select>
+      <label for="tag">꼬리표 (아이디어는 바로 다리로 · 자료와 모델은 맥으로)</label>
+      <select id="tag"><option value="아이디어">아이디어</option><option value="자료">자료</option><option value="모델">모델</option></select>
     </div>
     <div class="field not-idea">
       <label for="source">출처 (책 이름과 쪽수, 또는 본 자리 · 없으면 비움)</label>
@@ -126,7 +126,7 @@
       <textarea id="text" placeholder="떠오른 것을 여기에"></textarea>
     </div>
     <div class="field not-idea">
-      <label for="comment">코멘트 (왜 걸렸는지, 어디에 쓰일지 · 비워도 됨)</label>
+      <label for="comment" id="cmtLabel">코멘트 (왜 걸렸는지, 어디에 쓰일지 · 비워도 됨)</label>
       <textarea id="comment" placeholder="내 말은 여기에"></textarea>
     </div>
     <div class="field only-full">
@@ -160,7 +160,7 @@
     </div>
     <ul id="list"></ul>
     <div id="empty">폰에 모인 것이 없습니다. 아이디어는 적는 즉시 다리로 갑니다.</div>
-    <p class="hint">아이디어는 적는 즉시 다리로 가고, 가지 못한 것만 「다리로 기다림」으로 여기 남았다가 다시 닿으면 갑니다. 모델 문장은 이 폰에 모였다가 집에서 "맥으로 보내기"를 누르면 맥의 model 폴더로 갑니다. 보낸 것은 폰에서 지워집니다.</p>
+    <p class="hint">아이디어는 적는 즉시 다리로 가고, 가지 못한 것만 「다리로 기다림」으로 여기 남았다가 다시 닿으면 갑니다. 자료와 모델 문장은 이 폰에 모였다가 집에서 "맥으로 보내기"를 누르면 맥의 card · model 폴더로 갑니다. 자료는 코멘트를 적어야 저장됩니다. 보낸 것은 폰에서 지워집니다.</p>
   </section>
 </main>
 <div id="toast"></div>
@@ -209,24 +209,26 @@
     statusEl.lastElementChild.textContent = online ? '맥에 닿음' : '맥에 닿지 않음';
     return online;
   }
-  const SRC_HINT = { '': '예: 읽는 인간 98쪽 · 수원 화성 성곽길', '아이디어': '예: 읽는 인간 98쪽 (남의 아이디어면 누구 것인지 · 내 생각이면 비움)', '모델': '누가 · 어느 책 · 몇 쪽 (모델 문장은 꼭) — 예: 작가 이름, 책 제목 12쪽', '초고': '예: 중단한 글 2026-12-04 · 어느 장면' };   // 2026-12-04 글감통: 꼬리표마다 출처 칸의 안내
+  const SRC_HINT = { '': '예: 읽는 인간 98쪽 · 수원 화성 성곽길', '아이디어': '예: 읽는 인간 98쪽 (남의 아이디어면 누구 것인지 · 내 생각이면 비움)', '자료': '어디서 본 것인지 — 예: 읽는 인간 98쪽 · 수원 화성 성곽길', '모델': '누가 · 어느 책 · 몇 쪽 (모델 문장은 꼭) — 예: 작가 이름, 책 제목 12쪽', '초고': '예: 중단한 글 2026-12-04 · 어느 장면' };   // 2026-12-04 글감통: 꼬리표마다 출처 칸의 안내
   const srcHint = () => { sourceEl.placeholder = SRC_HINT[tagEl.value] || SRC_HINT['']; };
 
   // ---------- 꼬리표와 화면(2026-12-06, 작가가 정함) ----------
   // 폰에서 떠오르는 것은 날것의 생각이다. 아이디어가 처음부터 골라져 있고 입력창 하나만 둔다 — 적는 즉시 다리로 간다(카드가 되지 않는다).
   // 모델은 출처 · 촬영과 사진 · 코멘트(문장은 사진으로 잡는다). 초고와 「고르지 않음」은 폰에서 고르지 않는다(맥의 글감통에는 그대로 있다).
   // 이 판 전에 폰에 모아 둔 메모를 고칠 때만 모든 칸이 보인다(full).
-  const IDEA = '아이디어', MODEL = '모델';
+  // 같은 날 밤: 「자료」를 더했다 — 모델과 같은 칸(출처 · 사진 · 코멘트)이고 맥의 card 폴더로 간다. 자료는 코멘트가 있어야 저장한다.
+  const IDEA = '아이디어', DATA = '자료', MODEL = '모델';
   let full = false;
   const curMode = () => full ? 'full' : (tagEl.value === IDEA ? 'idea' : 'model');
   function tagOptions(extra) {
-    const names = [IDEA, MODEL]; if (extra !== undefined && !names.includes(extra)) names.push(extra);
+    const names = [IDEA, DATA, MODEL]; if (extra !== undefined && !names.includes(extra)) names.push(extra);
     tagEl.innerHTML = names.map((n) => `<option value="${esc(n)}">${esc(n || '고르지 않음 (인박스)')}</option>`).join('');
   }
   function mode() {
     const md = curMode(); document.body.dataset.mode = md;
     $('textLabel').textContent = md === 'full' ? '요약 (책의 내용을 줄인 것, 모델 문장, 떠오른 한 줄 · 사진만 있으면 비움)' : '아이디어 (떠오른 것을 그대로 · 다리에서 키웁니다)';
     btnSave.textContent = md === 'idea' ? '다리로 보내기' : (editing ? '고친 것 저장' : '폰에 저장');
+    $('cmtLabel').textContent = tagEl.value === DATA ? '코멘트 (왜 걸렸는지, 어디에 쓰일지 · 자료는 꼭 적어요)' : '코멘트 (왜 걸렸는지, 어디에 쓰일지 · 비워도 됨)';
     srcHint();
   }
   tagEl.addEventListener('change', mode);
@@ -325,7 +327,7 @@
   function openMemo(m) {
     editing = m;
     // 새 모양(다리로 기다리는 아이디어 · 글 없는 모델)이 아니면 옛 메모 — 모든 칸을 보인다
-    full = !m.dari && !(m.project === MODEL && !m.text && !(m.tags && m.tags.length) && !(m.files && m.files.length));
+    full = !m.dari && !((m.project === MODEL || m.project === DATA) && !m.text && !(m.tags && m.tags.length) && !(m.files && m.files.length));
     tagOptions(full ? (m.project || '') : undefined); tagEl.value = m.dari ? IDEA : (m.project || '');
     sourceEl.value = m.source || ''; textEl.value = m.text || ''; commentEl.value = m.comment || ''; tagsEl.value = (m.tags || []).join(', '); photos = (m.photos || []).slice(); docs = (m.files || []).slice(); renderThumbs();
     btnCancel.style.display = ''; btnDelete.style.display = ''; mode();
@@ -350,6 +352,7 @@
     const keep = md === 'model' ? textEl.value : '';        // 모델을 적는 동안 가려져 있던 아이디어 글은 남긴다
     const text = md === 'model' ? '' : textEl.value.trim(), source = sourceEl.value.trim(), comment = commentEl.value.trim(), tags = md === 'full' ? tagList(tagsEl.value) : [];
     if (!text && !photos.length && !docs.length && !comment && !source) return say('적은 것도 사진도 없습니다');
+    if (tagEl.value === DATA && !comment) { commentEl.focus(); return say('자료는 코멘트를 적어야 저장됩니다', 3000); }
     btnSave.disabled = true;
     try {
       const m = editing

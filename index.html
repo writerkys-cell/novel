@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>글감통</title>
-<meta name="description" content="폰에 아이디어 · 모델 문장 · 초고를 모아 두었다가 집에서 맥으로 보내는 글감통">
+<meta name="description" content="떠오른 아이디어는 바로 다리로, 모델 문장은 모아 두었다가 집에서 맥으로 보내는 글감통">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon.svg">
 <link rel="apple-touch-icon" href="./icon-360.png">
@@ -29,7 +29,7 @@
   #status.on i { background:var(--ok); } #status.off i { background:var(--warn); }
   .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; }
   label { display:block; font-size:13px; color:var(--muted); margin:0 0 4px; }
-  select, input[type=text], input[type=url], textarea { width:100%; font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  select, input[type=text], input[type=url], input[type=password], textarea { width:100%; font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
   select { appearance:none; -webkit-appearance:none; background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%); background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%; background-size:5px 5px; background-repeat:no-repeat; }
   textarea { min-height:160px; resize:vertical; line-height:1.6; }
   #comment { min-height:100px; }
@@ -62,6 +62,9 @@
   #list .d { font-size:13px; color:var(--muted); white-space:nowrap; }
   #list .tag { font-size:12px; color:var(--accent); margin-left:6px; }
   #empty { color:var(--muted); font-size:14px; padding:6px 2px; }
+  /* 2026-12-06 아이디어는 입력창 하나, 모델은 출처 · 사진 · 코멘트. 옛 메모를 고칠 때만 모든 칸(full) */
+  body[data-mode=idea] .not-idea, body[data-mode=model] .not-model, body:not([data-mode=full]) .only-full { display:none; }
+  label, .hint, #toast, #empty { word-break:keep-all; }   /* 낱말 가운데서 줄이 바뀌지 않게 */
   #settings { display:none; }
   #settings.show { display:block; }
   dl { margin:0; display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-size:14px; } dt { color:var(--muted); } dd { margin:0; }
@@ -87,10 +90,22 @@
     </div>
     <div class="row">
       <button class="btn" id="btnTest" type="button">연결 확인</button>
-      <button class="btn" id="btnTags" type="button">꼬리표 다시 받기</button>
       <span class="hint grow" id="testOut"></span>
     </div>
     <p class="hint">맥 주소는 https 여야 합니다(이 페이지가 https 라서). 인증서는 전에 설치한 것을 그대로 씁니다. <code>.local</code> 주소가 안 잡히면 <code>https://192.168.0.6:8791</code> 처럼 숫자 주소로.</p>
+    <div class="field" style="margin-top:12px">
+      <label for="sbUrl">다리로 보내는 곳 — 수파베이스 주소 (하루와 같은 것)</label>
+      <input type="url" id="sbUrl" placeholder="https://xxxx.supabase.co" autocapitalize="off" autocorrect="off" spellcheck="false">
+    </div>
+    <div class="field">
+      <label for="sbKey">키</label>
+      <input type="password" id="sbKey" placeholder="하루 · 방점 설정에 넣은 것과 같은 키" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="sbList">목록 (비우면 bangjeom)</label>
+      <input type="text" id="sbList" placeholder="bangjeom" autocapitalize="off" autocomplete="off">
+    </div>
+    <p class="hint" id="sbOut"></p>
     <dl style="margin-top:8px">
       <dt>이 앱</dt><dd><code id="appOrigin"></code></dd>
       <dt>저장소</dt><dd id="storageInfo">…</dd>
@@ -99,36 +114,36 @@
 
   <section class="card">
     <div class="field">
-      <label for="tag">꼬리표 (아이디어 · 모델 · 초고 — 그 폴더로. 고르지 않으면 인박스)</label>
-      <select id="tag"><option value="">고르지 않음 (인박스 · 클로드가 나눔)</option></select>
+      <label for="tag">꼬리표 (아이디어는 바로 다리로 · 모델은 모았다가 맥으로)</label>
+      <select id="tag"><option value="아이디어">아이디어</option><option value="모델">모델</option></select>
     </div>
-    <div class="field">
+    <div class="field not-idea">
       <label for="source">출처 (책 이름과 쪽수, 또는 본 자리 · 없으면 비움)</label>
       <input type="text" id="source" placeholder="예: 읽는 인간 98쪽" autocomplete="off">
     </div>
-    <div class="field">
-      <label for="text">요약 (책의 내용을 줄인 것, 모델 문장, 떠오른 한 줄 · 사진만 있으면 비움)</label>
-      <textarea id="text" placeholder="요약이나 문장, 떠오른 것을 여기에"></textarea>
+    <div class="field not-model">
+      <label for="text" id="textLabel">아이디어 (떠오른 것을 그대로 · 다리에서 키웁니다)</label>
+      <textarea id="text" placeholder="떠오른 것을 여기에"></textarea>
     </div>
-    <div class="field">
+    <div class="field not-idea">
       <label for="comment">코멘트 (왜 걸렸는지, 어디에 쓰일지 · 비워도 됨)</label>
       <textarea id="comment" placeholder="내 말은 여기에"></textarea>
     </div>
-    <div class="field">
+    <div class="field only-full">
       <label for="tags">태그 (작품 이름 · 여럿이면 쉼표로 · 없으면 비움)</label>
       <input type="text" id="tags" placeholder="예: 수원 소설" autocomplete="off">
     </div>
-    <div class="row">
+    <div class="row not-idea">
       <button class="btn grow" id="btnCamera" type="button">📷 촬영</button>
       <button class="btn grow" id="btnPick" type="button">🖼 사진</button>
-      <button class="btn grow" id="btnPdf" type="button">📄 PDF</button>
+      <button class="btn grow only-full" id="btnPdf" type="button">📄 PDF</button>
       <input type="file" id="fileCamera" accept="image/*" capture="environment">
       <input type="file" id="filePick" accept="image/*" multiple>
       <input type="file" id="filePdf" accept="application/pdf,.pdf" multiple>
     </div>
-    <div id="thumbs"></div>
+    <div id="thumbs" class="not-idea"></div>
     <div class="row" style="margin-top:12px">
-      <button class="btn primary grow" id="btnSave" type="button">폰에 저장</button>
+      <button class="btn primary grow" id="btnSave" type="button">다리로 보내기</button>
       <button class="btn" id="btnCancel" type="button" style="display:none">취소</button>
       <button class="btn danger" id="btnDelete" type="button" style="display:none">지우기</button>
     </div>
@@ -144,8 +159,8 @@
       <button class="btn" id="btnExport" type="button">파일로 내보내기</button>
     </div>
     <ul id="list"></ul>
-    <div id="empty">아직 없습니다. 위에 적고 "폰에 저장"을 누르세요.</div>
-    <p class="hint">vFlat 등에서 스캔한 PDF는 "파일에 저장"으로 내보낸 뒤 📄 PDF로 고르면 메모와 함께 갑니다. 보내기 전까지 메모는 이 폰에만 있습니다. 집에 오면 "맥으로 보내기"를 눌러 인박스로 옮기세요. 보낸 것은 폰에서 지워집니다.</p>
+    <div id="empty">폰에 모인 것이 없습니다. 아이디어는 적는 즉시 다리로 갑니다.</div>
+    <p class="hint">아이디어는 적는 즉시 다리로 가고, 가지 못한 것만 「다리로 기다림」으로 여기 남았다가 다시 닿으면 갑니다. 모델 문장은 이 폰에 모였다가 집에서 "맥으로 보내기"를 누르면 맥의 model 폴더로 갑니다. 보낸 것은 폰에서 지워집니다.</p>
   </section>
 </main>
 <div id="toast"></div>
@@ -191,20 +206,63 @@
     if (seq !== pingSeq) return online; // 그 사이 주소가 바뀌어 새 확인이 나갔으면 옛 결과는 버린다
     online = ok;
     statusEl.className = online ? 'on' : 'off';
-    statusEl.lastElementChild.textContent = online ? '맥에 닿음' : '맥에 닿지 않음 · 폰에만 저장';
+    statusEl.lastElementChild.textContent = online ? '맥에 닿음' : '맥에 닿지 않음';
     return online;
   }
   const SRC_HINT = { '': '예: 읽는 인간 98쪽 · 수원 화성 성곽길', '아이디어': '예: 읽는 인간 98쪽 (남의 아이디어면 누구 것인지 · 내 생각이면 비움)', '모델': '누가 · 어느 책 · 몇 쪽 (모델 문장은 꼭) — 예: 작가 이름, 책 제목 12쪽', '초고': '예: 중단한 글 2026-12-04 · 어느 장면' };   // 2026-12-04 글감통: 꼬리표마다 출처 칸의 안내
   const srcHint = () => { sourceEl.placeholder = SRC_HINT[tagEl.value] || SRC_HINT['']; };
-  tagEl.addEventListener('change', srcHint);
-  async function loadTags(force) {
-    const fill = (names) => { const cur = tagEl.value; tagEl.innerHTML = '<option value="">고르지 않음 (인박스 · 클로드가 나눔)</option>' + names.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join(''); tagEl.value = cur; };
-    const cached = recall('tags'); fill(cached ? JSON.parse(cached) : []);
-    if (!online && !force) return;
+
+  // ---------- 꼬리표와 화면(2026-12-06, 작가가 정함) ----------
+  // 폰에서 떠오르는 것은 날것의 생각이다. 아이디어가 처음부터 골라져 있고 입력창 하나만 둔다 — 적는 즉시 다리로 간다(카드가 되지 않는다).
+  // 모델은 출처 · 촬영과 사진 · 코멘트(문장은 사진으로 잡는다). 초고와 「고르지 않음」은 폰에서 고르지 않는다(맥의 글감통에는 그대로 있다).
+  // 이 판 전에 폰에 모아 둔 메모를 고칠 때만 모든 칸이 보인다(full).
+  const IDEA = '아이디어', MODEL = '모델';
+  let full = false;
+  const curMode = () => full ? 'full' : (tagEl.value === IDEA ? 'idea' : 'model');
+  function tagOptions(extra) {
+    const names = [IDEA, MODEL]; if (extra !== undefined && !names.includes(extra)) names.push(extra);
+    tagEl.innerHTML = names.map((n) => `<option value="${esc(n)}">${esc(n || '고르지 않음 (인박스)')}</option>`).join('');
+  }
+  function mode() {
+    const md = curMode(); document.body.dataset.mode = md;
+    $('textLabel').textContent = md === 'full' ? '요약 (책의 내용을 줄인 것, 모델 문장, 떠오른 한 줄 · 사진만 있으면 비움)' : '아이디어 (떠오른 것을 그대로 · 다리에서 키웁니다)';
+    btnSave.textContent = md === 'idea' ? '다리로 보내기' : (editing ? '고친 것 저장' : '폰에 저장');
+    srcHint();
+  }
+  tagEl.addEventListener('change', mode);
+
+  // ---------- 다리로 보내기 ----------
+  // 하루의 「다리로」와 같은 길 — 방점의 쪽지 표 bangjeom_act에 kind 'pick' 한 줄. target = 'mb'+메모 id, text = {"at":ms,"on":1,"t":글}, device 'memo-…'.
+  // 다리(dari.html)가 어느 기기에서 열리든 이 줄을 읽어 인박스에 들인다(다리의 pullHaru). 주소 · 키는 이 파일에 두지 않는다 — 설정에 넣은 것,
+  // 없으면 같은 브라우저의 하루(haru.bj) · 방점(bangjeom.cfg) 설정을 빌린다. 보내지 못한 것은 폰에 남아(dari: true) 다시 닿을 때 간다.
+  function sbCfg() {
+    const get = (k) => { try { return JSON.parse(recall(k) || '{}') || {}; } catch (e) { return {}; } };
+    const own = get('memobox.sb'), h = get('haru.bj'), b = get('bangjeom.cfg');
+    const url = own.url || h.url || b.url || '', key = own.key || h.key || b.key || '', list = own.list || h.list || b.list || 'bangjeom';
+    return url && key ? { url: String(url).replace(/\/+$/, ''), key, list, own: !!(own.url && own.key) } : null;
+  }
+  async function pushDari(m) {
+    const c = sbCfg(); if (!c) return 'nocfg';
     try {
-      const r = await fetch(macUrl + '/api/projects', { cache: 'no-store', signal: withTimeout(3500) }); const j = await r.json();
-      if (j.ok) { remember('tags', JSON.stringify(j.projects)); fill(j.projects); if (force) say('꼬리표를 받았습니다'); }
-    } catch (e) { if (force) say('맥에 닿지 않아 받지 못했습니다'); }
+      const at = Date.parse(m.created) || Date.now();
+      const r = await fetch(c.url + '/rest/v1/bangjeom_act', { method: 'POST', signal: withTimeout(8000),
+        headers: { apikey: c.key, Authorization: 'Bearer ' + c.key, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ list: c.list, kind: 'pick', target: 'mb' + m.id, text: JSON.stringify({ at, on: 1, t: m.text }), device: 'memo-' + DEVICE }) });
+      return r.ok ? '' : 'HTTP ' + r.status;
+    } catch (e) { return 'net'; }
+  }
+  let flushing = false;
+  async function flushDari(quiet) {
+    if (flushing) return 0; flushing = true; let sent = 0;
+    try {
+      for (const m of (await allMemos()).filter((x) => x.dari)) {
+        if (editing && editing.id === m.id) continue;
+        if (await pushDari(m)) break;
+        await delMemo(m.id); sent++;
+      }
+      if (sent) { await renderList(); if (!quiet) say(`기다리던 아이디어 ${sent}개를 다리로 보냈습니다`); }
+    } finally { flushing = false; }
+    return sent;
   }
 
   // ---------- 사진 ----------
@@ -259,17 +317,38 @@
   const draftKeys = { text: 'draftText', source: 'draftSource', comment: 'draftComment', tags: 'draftTags' };
   const tagList = (v) => v.split(/[,，、]/).map((x) => x.trim()).filter(Boolean);   // 2026-12-05 카드 네 칸 — 태그(작품 이름)
   function clearForm() {
-    editing = null; sourceEl.value = ''; textEl.value = ''; commentEl.value = ''; tagsEl.value = ''; remember(draftKeys.tags, ''); photos = []; docs = []; renderThumbs();
+    editing = null; full = false; sourceEl.value = ''; textEl.value = ''; commentEl.value = ''; tagsEl.value = ''; remember(draftKeys.tags, ''); photos = []; docs = []; renderThumbs();
     remember(draftKeys.text, ''); remember(draftKeys.source, ''); remember(draftKeys.comment, '');
-    btnSave.textContent = '폰에 저장'; btnCancel.style.display = 'none'; btnDelete.style.display = 'none';
+    btnCancel.style.display = 'none'; btnDelete.style.display = 'none';
+    tagOptions(); tagEl.value = IDEA; mode();
   }
   function openMemo(m) {
-    editing = m; tagEl.value = m.project || ''; sourceEl.value = m.source || ''; textEl.value = m.text || ''; commentEl.value = m.comment || ''; tagsEl.value = (m.tags || []).join(', '); photos = (m.photos || []).slice(); docs = (m.files || []).slice(); renderThumbs();
-    btnSave.textContent = '고친 것 저장'; btnCancel.style.display = ''; btnDelete.style.display = '';
-    window.scrollTo({ top: 0, behavior: 'smooth' }); textEl.focus();
+    editing = m;
+    // 새 모양(다리로 기다리는 아이디어 · 글 없는 모델)이 아니면 옛 메모 — 모든 칸을 보인다
+    full = !m.dari && !(m.project === MODEL && !m.text && !(m.tags && m.tags.length) && !(m.files && m.files.length));
+    tagOptions(full ? (m.project || '') : undefined); tagEl.value = m.dari ? IDEA : (m.project || '');
+    sourceEl.value = m.source || ''; textEl.value = m.text || ''; commentEl.value = m.comment || ''; tagsEl.value = (m.tags || []).join(', '); photos = (m.photos || []).slice(); docs = (m.files || []).slice(); renderThumbs();
+    btnCancel.style.display = ''; btnDelete.style.display = ''; mode();
+    window.scrollTo({ top: 0, behavior: 'smooth' }); if (curMode() !== 'model') textEl.focus();
   }
   btnSave.onclick = async () => {
-    const text = textEl.value.trim(), source = sourceEl.value.trim(), comment = commentEl.value.trim(), tags = tagList(tagsEl.value);
+    const md = curMode();
+    if (md === 'idea') {                       // 아이디어 — 폰에 먼저 적어 두고(잃지 않게) 바로 다리로 보낸다. 닿으면 폰에서 지운다
+      const t = textEl.value.trim(); if (!t) return say('적은 것이 없습니다');
+      btnSave.disabled = true;
+      try {
+        const m = editing ? { ...editing, dari: true, project: IDEA, text: t, edited: new Date().toISOString() }
+                          : { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), dari: true, project: IDEA, text: t, created: new Date().toISOString(), device: DEVICE };
+        await putMemo(m); clearForm(); await renderList();
+        const why = await pushDari(m);
+        if (!why) { await delMemo(m.id); await renderList(); say('다리로 보냈습니다'); flushDari(true); }
+        else say(why === 'nocfg' ? '폰에 두었습니다. 설정(⚙︎)에 다리로 보내는 곳을 넣으면 갑니다.' : '지금은 닿지 않아 폰에 두었습니다. 닿으면 다리로 갑니다.', 4500);
+      } catch (e) { say('저장하지 못했습니다: ' + e.message, 4000); }
+      finally { btnSave.disabled = false; }
+      return;
+    }
+    const keep = md === 'model' ? textEl.value : '';        // 모델을 적는 동안 가려져 있던 아이디어 글은 남긴다
+    const text = md === 'model' ? '' : textEl.value.trim(), source = sourceEl.value.trim(), comment = commentEl.value.trim(), tags = md === 'full' ? tagList(tagsEl.value) : [];
     if (!text && !photos.length && !docs.length && !comment && !source) return say('적은 것도 사진도 없습니다');
     btnSave.disabled = true;
     try {
@@ -277,8 +356,8 @@
         ? { ...editing, project: tagEl.value, source, text, comment, tags, photos, files: docs, edited: new Date().toISOString() }
         : { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), project: tagEl.value, source, text, comment, tags, photos, files: docs, created: new Date().toISOString(), device: DEVICE };
       await putMemo(m);
-      const was = !!editing; clearForm(); const n = await renderList();
-      say(was ? '고쳤습니다' : `폰에 저장했습니다 (${n}개 모임)`);
+      const was = !!editing; clearForm(); if (keep) { textEl.value = keep; remember(draftKeys.text, keep); } const n = await renderList();
+      say(was ? '고쳤습니다' : `폰에 저장했습니다 (${n}개)`);
     } catch (e) { say('저장하지 못했습니다: ' + e.message, 4000); }
     finally { btnSave.disabled = false; }
   };
@@ -302,8 +381,8 @@
     const list = $('list');
     list.innerHTML = items.slice().reverse().map((m) => `
       <li data-id="${m.id}">
-        <span class="t">${esc(firstLine(m))}${m.project ? `<span class="tag">${esc(m.project)}</span>` : ''}</span>
-        <span class="d">${fmtDate(m.created)}${m.source ? ` · ${esc(m.source)}` : ''}${m.photos && m.photos.length ? ` · 📷${m.photos.length}` : ''}${m.files && m.files.length ? ` · 📄${m.files.length}` : ''}${m.comment ? '' : ' · 코멘트 없음'}</span>
+        <span class="t">${esc(firstLine(m))}${m.dari ? '<span class="tag">다리로 기다림</span>' : m.project ? `<span class="tag">${esc(m.project)}</span>` : ''}</span>
+        <span class="d">${fmtDate(m.created)}${m.source ? ` · ${esc(m.source)}` : ''}${m.photos && m.photos.length ? ` · 📷${m.photos.length}` : ''}${m.files && m.files.length ? ` · 📄${m.files.length}` : ''}${m.comment || m.dari ? '' : ' · 코멘트 없음'}</span>
       </li>`).join('');
     $('empty').style.display = items.length ? 'none' : '';
     const photosN = items.reduce((a, m) => a + (m.photos ? m.photos.length : 0), 0);
@@ -321,7 +400,9 @@
     const j = await r.json(); if (!j.ok) throw new Error(j.error || '저장 실패'); return j;
   }
   btnSend.onclick = async () => {
-    const items = await allMemos(); if (!items.length) return;
+    await flushDari();                                               // 다리로 기다리는 아이디어는 맥으로 가지 않는다 — 다리로 다시 보내 본다
+    const items = (await allMemos()).filter((m) => !m.dari);
+    if (!items.length) { if ((await allMemos()).length) say('남은 것은 다리로 기다리는 아이디어입니다. 설정(⚙︎)의 다리로 보내는 곳을 보세요.', 4500); return; }
     btnSend.disabled = true;
     try {
       if (!(await ping())) return say('맥에 닿지 않습니다. 같은 와이파이인지, 설정의 맥 주소가 맞는지 보세요.', 4000);
@@ -333,7 +414,7 @@
       }
       await renderList();
       if (failed) say(`${sent}개 보내고 멈췄습니다: ${failed.message}`, 5000);
-      else say(`${sent}개를 맥 인박스로 보냈습니다`);
+      else say(`${sent}개를 맥으로 보냈습니다`);
     } finally { btnSend.textContent = '맥으로 보내기'; btnSend.disabled = false; }
   };
 
@@ -376,8 +457,16 @@
   $('btnSettings').onclick = () => $('settings').classList.toggle('show');
   $('macUrl').value = macUrl;
   $('macUrl').addEventListener('change', () => { macUrl = ($('macUrl').value.trim() || DEFAULT_MAC).replace(/\/+$/, ''); $('macUrl').value = macUrl; remember('macUrl', macUrl); ping(); });
-  $('btnTest').onclick = async () => { $('testOut').textContent = '확인 중…'; const ok = await ping(); $('testOut').textContent = ok ? '맥에 닿습니다' : '닿지 않습니다'; if (ok) loadTags(); };
-  $('btnTags').onclick = () => loadTags(true);
+  $('btnTest').onclick = async () => { $('testOut').textContent = '확인 중…'; const ok = await ping(); $('testOut').textContent = ok ? '맥에 닿습니다' : '닿지 않습니다'; };
+  // 다리로 보내는 곳 — 이 폰의 브라우저에만 둔다(memobox.sb). 비워 두면 같은 브라우저의 하루 · 방점 설정을 빌린다
+  const sbOwn = (() => { try { return JSON.parse(recall('memobox.sb') || '{}') || {}; } catch (e) { return {}; } })();
+  $('sbUrl').value = sbOwn.url || ''; $('sbKey').value = sbOwn.key || ''; $('sbList').value = sbOwn.list || '';
+  const sbShow = () => { const c = sbCfg(); $('sbOut').textContent = !c ? '아직 없습니다. 넣기 전에 적은 아이디어는 폰에 남아 기다립니다.' : c.own ? '넣어 둔 곳으로 보냅니다.' : '하루 · 방점에 넣어 둔 연결을 빌려 보냅니다. 따로 넣지 않아도 됩니다.'; };
+  ['sbUrl', 'sbKey', 'sbList'].forEach((id) => $(id).addEventListener('change', () => {
+    remember('memobox.sb', JSON.stringify({ url: $('sbUrl').value.trim().replace(/\/+$/, ''), key: $('sbKey').value.trim(), list: $('sbList').value.trim() }));
+    sbShow(); flushDari();
+  }));
+  sbShow();
   $('appOrigin').textContent = location.origin + location.pathname;
   (async () => {
     try {
@@ -389,10 +478,13 @@
 
   // ---------- 시작 ----------
   (async () => {
+    tagOptions(); tagEl.value = IDEA; mode();
     await renderList();
-    await ping(); await loadTags();
-    setInterval(async () => { const was = online; await ping(); if (!was && online) loadTags(); }, 20000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) ping(); });
+    flushDari();
+    await ping();
+    setInterval(ping, 20000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { ping(); flushDari(); } });
+    window.addEventListener('online', () => flushDari());
   })();
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
